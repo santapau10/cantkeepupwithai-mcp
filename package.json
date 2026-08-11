@@ -1,0 +1,24 @@
+{
+  "name": "cantkeepupwithai-mcp",
+  "version": "0.1.0",
+  "description": "MCP server exposing cantkeepupwithai.com data (trends, digests, toolbox, pipeline stats) to MCP-compatible AI assistants like Claude Desktop.",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "cantkeepupwithai-mcp": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsc --watch"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "@vercel/node": "^5.9.8",
+    "typescript": "^5.7.3"
+  }
+}
