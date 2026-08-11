@@ -2,23 +2,214 @@
 <html lang="es">
 <head>
 <meta charset="utf-8" />
-<title>cantkeepupwithai-mcp</title>
+<title>cantkeepupwithai-mcp — cómo configurarlo</title>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <style>
-  body { font-family: -apple-system, system-ui, sans-serif; max-width: 640px; margin: 4rem auto; padding: 0 1.5rem; line-height: 1.5; color: #1a1a1a; }
-  code { background: #f2f2f2; padding: 0.1em 0.4em; border-radius: 4px; }
-  a { color: #2563eb; }
+  :root {
+    --bg: #ffffff;
+    --fg: #1a1a1a;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --code-bg: #f4f4f5;
+    --accent: #2563eb;
+    --pill-bg: #eef2ff;
+    --pill-fg: #4338ca;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #16181d;
+      --fg: #e6e6e6;
+      --muted: #9aa1ac;
+      --border: #2a2d34;
+      --code-bg: #1e2127;
+      --accent: #7ea6ff;
+      --pill-bg: #1e2540;
+      --pill-fg: #a5b4fc;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #16181d;
+    --fg: #e6e6e6;
+    --muted: #9aa1ac;
+    --border: #2a2d34;
+    --code-bg: #1e2127;
+    --accent: #7ea6ff;
+    --pill-bg: #1e2540;
+    --pill-fg: #a5b4fc;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    max-width: 720px;
+    margin: 3rem auto;
+    padding: 0 1.5rem 4rem;
+    line-height: 1.6;
+    color: var(--fg);
+    background: var(--bg);
+  }
+  h1 { font-size: 1.6rem; margin-bottom: 0.25rem; }
+  h2 { font-size: 1.15rem; margin-top: 2.5rem; border-top: 1px solid var(--border); padding-top: 1.75rem; }
+  h3 { font-size: 1rem; margin-top: 1.5rem; }
+  p { color: var(--fg); }
+  .subtitle { color: var(--muted); margin-top: 0; }
+  code {
+    background: var(--code-bg);
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    font-size: 0.9em;
+    word-break: break-word;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    overflow-x: auto;
+    font-size: 0.85rem;
+  }
+  pre code { background: none; padding: 0; }
+  a { color: var(--accent); }
+  ul, ol { padding-left: 1.3rem; }
+  li { margin: 0.35rem 0; }
+  .pill {
+    display: inline-block;
+    background: var(--pill-bg);
+    color: var(--pill-fg);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    margin-bottom: 1rem;
+  }
+  .note {
+    border-left: 3px solid var(--accent);
+    background: var(--code-bg);
+    padding: 0.75rem 1rem;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+  .steps { counter-reset: step; list-style: none; padding-left: 0; }
+  .steps > li { counter-increment: step; position: relative; padding-left: 2.2rem; margin: 1rem 0; }
+  .steps > li::before {
+    content: counter(step);
+    position: absolute; left: 0; top: 0;
+    width: 1.5rem; height: 1.5rem;
+    background: var(--pill-bg); color: var(--pill-fg);
+    border-radius: 50%; font-size: 0.8rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  footer { margin-top: 3rem; color: var(--muted); font-size: 0.85rem; }
+  table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; }
 </style>
 </head>
 <body>
+
+  <span class="pill">MCP · Model Context Protocol</span>
   <h1>cantkeepupwithai-mcp</h1>
-  <p>
-    Servidor MCP (Model Context Protocol) para
-    <a href="https://cantkeepupwithai.com">cantkeepupwithai.com</a>.
-    No hay UI aquí — el endpoint funcional es
-    <code>POST /api/mcp</code> (transporte Streamable HTTP, requiere
-    <code>Authorization: Bearer &lt;token&gt;</code>).
+  <p class="subtitle">
+    Servidor MCP que expone los datos de
+    <a href="https://cantkeepupwithai.com">cantkeepupwithai.com</a>
+    (trends de IA, digest diario, toolbox, stats del pipeline) a asistentes
+    compatibles con MCP como Claude Desktop.
   </p>
-  <p>Ver el README del repositorio para instrucciones de uso y configuración.</p>
+
+  <div class="note">
+    Esta página es solo el tutorial de configuración. La API en sí vive en
+    <code>POST /api/mcp</code>. El código está en
+    <a href="https://github.com/santapau10/cantkeepupwithai-mcp">github.com/santapau10/cantkeepupwithai-mcp</a>.
+  </div>
+
+  <h2>Opción A — Servidor remoto (esta URL, recomendado)</h2>
+  <p>No requiere instalar nada. Claude Desktop habla directo con este endpoint por HTTP.</p>
+  <ol class="steps">
+    <li>Conseguí el token de acceso (<code>MCP_AUTH_TOKEN</code>) — vive como variable de entorno en el proyecto de Vercel, pedíselo a quien lo desplegó.</li>
+    <li>
+      Abrí el archivo de configuración de Claude Desktop:
+      <ul>
+        <li>macOS: <code>~/Library/Application Support/Claude/claude_desktop_config.json</code></li>
+        <li>Windows: <code>%APPDATA%\Claude\claude_desktop_config.json</code></li>
+      </ul>
+    </li>
+    <li>
+      Agregá esta entrada dentro de <code>mcpServers</code>:
+      <pre><code>{
+  "mcpServers": {
+    "cantkeepupwithai": {
+      "url": "https://cantkeepupwithai-mcp.vercel.app/api/mcp",
+      "headers": {
+        "Authorization": "Bearer TU_TOKEN_AQUI"
+      }
+    }
+  }
+}</code></pre>
+    </li>
+    <li>Reiniciá Claude Desktop por completo (no alcanza con cerrar la ventana).</li>
+    <li>
+      Buscá el ícono de herramientas (🔨) en el chat — ahí debería aparecer
+      <code>cantkeepupwithai</code> con sus 6 herramientas.
+    </li>
+  </ol>
+
+  <h2>Opción B — Servidor local (stdio)</h2>
+  <p>Corre el servidor como proceso en tu máquina, hablando directo con un backend local o remoto.</p>
+  <ol class="steps">
+    <li>
+      Cloná y compilá el repo:
+      <pre><code>git clone https://github.com/santapau10/cantkeepupwithai-mcp.git
+cd cantkeepupwithai-mcp
+npm install
+npm run build</code></pre>
+    </li>
+    <li>
+      Agregá esta entrada en <code>claude_desktop_config.json</code> (ajustá la ruta):
+      <pre><code>{
+  "mcpServers": {
+    "cantkeepupwithai": {
+      "command": "node",
+      "args": ["/ruta/absoluta/a/cantkeepupwithai-mcp/dist/index.js"],
+      "env": {
+        "CKUWAI_API_BASE_URL": "http://localhost:4000"
+      }
+    }
+  }
+}</code></pre>
+    </li>
+    <li>
+      Si vas a usar <code>CKUWAI_API_BASE_URL=http://localhost:4000</code>, levantá el
+      backend real primero (<code>npm run dev</code> dentro de <code>cantkeepupwithai/backend</code>).
+      Si preferís pegarle a producción, usá
+      <code>https://cantkeepupwithai-backend.vercel.app</code> en su lugar.
+    </li>
+    <li>Reiniciá Claude Desktop.</li>
+  </ol>
+
+  <h2>Herramientas disponibles</h2>
+  <table>
+    <tr><th>Herramienta</th><th>Qué hace</th></tr>
+    <tr><td><code>get_trending_topics</code></td><td>Trends de IA rankeados por menciones, con sparkline de 7 días.</td></tr>
+    <tr><td><code>get_trend_detail</code></td><td>Detalle de un trend: resumen, por qué importa, historial, fuentes.</td></tr>
+    <tr><td><code>get_daily_digest</code></td><td>Digest diario (último, o por fecha <code>YYYY-MM-DD</code>).</td></tr>
+    <tr><td><code>list_digest_archive</code></td><td>Archivo paginado de digests pasados.</td></tr>
+    <tr><td><code>search_toolbox</code></td><td>Búsqueda de texto sobre trends, historias y toolbox.</td></tr>
+    <tr><td><code>get_pipeline_stats</code></td><td>Stats de la última corrida del pipeline de ingesta.</td></tr>
+  </table>
+
+  <h2>Probarlo sin Claude Desktop</h2>
+  <pre><code>curl -X POST https://cantkeepupwithai-mcp.vercel.app/api/mcp \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -H "Authorization: Bearer TU_TOKEN_AQUI" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</code></pre>
+
+  <footer>
+    Prototipo de solo lectura — sin capacidad de escritura sobre
+    cantkeepupwithai.com. Ver el
+    <a href="https://github.com/santapau10/cantkeepupwithai-mcp">README del repo</a>
+    para más detalle.
+  </footer>
+
 </body>
 </html>
